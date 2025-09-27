@@ -1,0 +1,441 @@
+{% extends "base.html" %}
+
+{% block content %}
+<style>
+    /* ESTILOS ADICIONAIS PARA DP WORLD */
+    .linha-dpworld {
+        font-weight: 500;
+        transition: all 0.2s ease;
+        color: #000000 !important;
+    }
+
+    .linha-dpworld td {
+        color: #000000 !important;
+        border-color: rgba(0,0,0,0.1) !important;
+    }
+</style>
+
+<div class="dashboard-container">
+    <!-- HEADER -->
+    <div class="header">
+        <div class="header-content">
+            <div class="header-title">
+                <h1><i class="me-2"></i>🏭 Monitoramento de Terminais</h1>
+                <p>Dados dos Terminais Portuários</p>
+            </div>
+            <div class="last-update">
+                <i class="fas fa-sync-alt"></i>
+                Última atualização: <span id="update-time">{{ now.strftime('%d/%m/%Y %H:%M:%S') if now else 'Carregando...' }}</span>
+            </div>
+        </div>
+    </div>
+    
+    <!-- BOTÕES DE ATUALIZAÇÃO - ATUALIZADOS -->
+    <div class="row mb-4">
+        <div class="col-md-4">
+            <button class="btn-coleta-terminal" onclick="coletarBTP()">
+                <i class="fas fa-sync-alt"></i>
+                Atualizar BTP
+            </button>
+        </div>
+        <div class="col-md-4">
+            <button class="btn-coleta-terminal" onclick="coletarSantosBrasil()">
+                <i class="fas fa-sync-alt"></i>
+                Atualizar Santos Brasil
+            </button>
+        </div>
+        <div class="col-md-4">
+            <button class="btn-coleta-terminal" onclick="coletarDPWorld()">
+                <i class="fas fa-sync-alt"></i>
+                Atualizar DP World
+            </button>
+        </div>
+    </div>
+
+    <!-- Brasil Terminal Portuário -->
+    <div class="card mb-4">
+        <div class="card-header d-flex justify-content-between align-items-center">
+            <h5 class="mb-0"><i class="fas fa-anchor"></i> Brasil Terminal Portuário (BTP)</h5>
+        </div>
+        
+        <div class="table-responsive">
+            <table class="table table-hover mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th>Navio</th>
+                        <th>Dt. Prev. Atrac.</th>
+                        <th>Dt. Atracação</th>
+                        <th>Dt. Prev. Saída</th>
+                        <th>Dt. Saída</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                {% for navio in dados_btp %}
+                <tr class="linha-btp" style="background-color: 
+                    {% if navio.status == 'Atracado' %}#FE9A2E
+                    {% elif navio.status == 'Desatracado' %}#A9F5A9
+                    {% elif navio.status == 'Na Barra' %}#F4FA58
+                    {% elif navio.status == 'Previstos' %}#FFFFFF
+                    {% else %}#f8f9fa{% endif %};">
+                    
+                    <td>
+                        <strong>{{ navio.nome_navio }}</strong>
+                    </td>
+                    <td>{{ navio.dt_prev_atrac }}</td>
+                    <td>{{ navio.dt_atracacao }}</td>
+                    <td>{{ navio.dt_prev_saida }}</td>
+                    <td>{{ navio.dt_saida }}</td>
+                    <td>
+                        <span class="badge badge-status">
+                            {{ navio.status }}
+                        </span>
+                    </td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="6" class="text-center py-4 text-muted">
+                        <i class="fas fa-info-circle"></i> Nenhum dado disponível. Clique em "Atualizar BTP".
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Santos Brasil -->
+    <div class="card mb-4">
+        <div class="card-header">
+            <h5 class="mb-0"><i class="fas fa-anchor"></i> Santos Brasil</h5>
+        </div>
+        <div class="table-responsive">
+            <table class="table table-hover mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th>Navio</th>
+                        <th>Berço</th>
+                        <th>ETB</th>
+                        <th>ATB</th>
+                        <th>ETS</th>
+                        <th>ATS</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for navio in dados_santos_brasil %}
+                    <tr class="linha-santosbrasil" style="background-color: 
+                        {% if navio.classe_cor == 'green' %}#D7EDBF
+                        {% elif navio.classe_cor == 'yellow' %}#FFFF99
+                        {% elif navio.classe_cor == 'blue' %}#B6D2F7
+                        {% elif navio.classe_cor == 'gray' %}#F3F4F7
+                        {% else %}#f8f9fa{% endif %};">
+                        
+                        <td>
+                            <strong>{{ navio.nome_navio }}</strong>
+                        </td>
+                        <td>{{ navio.berco }}</td>
+                        <td>{{ navio.etb }}</td>
+                        <td>{{ navio.atb }}</td>
+                        <td>{{ navio.ets }}</td>
+                        <td>{{ navio.ats }}</td>
+                        <td>
+                            <span class="badge badge-status">
+                                {{ navio.status }}
+                            </span>
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="8" class="text-center py-4 text-muted">
+                            <i class="fas fa-info-circle"></i> Nenhum dado disponível. Clique em "Atualizar Santos Brasil".
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+        <!-- DP World -->
+    <div class="card mb-4">
+        <div class="card-header">
+            <h5 class="mb-0"><i class="fas fa-anchor"></i> DP World (Embraport)</h5>
+        </div>
+        <div class="table-responsive">
+            <table class="table table-hover mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th>Navio</th>
+                        <th>Berço</th>
+                        <th>Previsão de Atracação</th>
+                        <th>Atracação</th>
+                        <th>Previsão de Saída</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for navio in dados_dp_world %}
+                    {# CORREÇÃO AQUI: Adicionar a tag <tr> #}
+                    <tr class="linha-dpworld"> 
+                        <td>
+                            <strong>{{ navio.nome_navio }}</strong>
+                            <!-- REMOVIDA A LINHA DA VIAGEM -->
+                        </td>
+                        <td>
+                            <strong>{{ navio.berco }}</strong>
+                        </td>
+                        <td>
+                            {% if navio.chegada %}  <!-- 🎯 AGORA USA 'chegada' PARA 'Previsão de Atracação' -->
+                                {{ navio.chegada }}
+                            {% else %}
+                                <span class="text-muted">-</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if navio.atracacao %}
+                                {{ navio.atracacao }}
+                            {% else %}
+                                <span class="text-muted">-</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if navio.previsao_saida %}
+                                {{ navio.previsao_saida }}
+                            {% else %}
+                                <span class="text-muted">-</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            <span class="badge badge-status">
+                                {{ navio.status }}
+                            </span>
+                        </td>
+                    </tr> {# Fechar a tag <tr> #}
+                    {% else %}
+                    <tr>
+                        <td colspan="6" class="text-center py-4 text-muted">
+                            <i class="fas fa-info-circle"></i> Nenhum dado disponível. Clique em "Atualizar DP World".
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<script>
+    function coletarBTP() {
+        const btn = event.target;
+        const originalText = btn.innerHTML;
+        btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Coletando...';
+        btn.disabled = true;
+        
+        fetch("{{ url_for('coletar_btp') }}", {
+            method: 'POST'
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.status === 'success') {
+                const now = new Date();
+                document.getElementById('update-time').textContent = 
+                    now.toLocaleDateString('pt-BR') + ' ' + now.toLocaleTimeString('pt-BR');
+                
+                alert('✅ ' + data.message);
+                setTimeout(() => {
+                    location.reload();
+                }, 2000);
+            } else {
+                alert('❌ ' + data.message);
+                btn.innerHTML = originalText;
+                btn.disabled = false;
+            }
+        })
+        .catch(error => {
+            alert('💥 Erro na requisição: ' + error);
+            btn.innerHTML = originalText;
+            btn.disabled = false;
+        });
+    }
+
+    function coletarSantosBrasil() {
+        const btn = event.target;
+        const originalText = btn.innerHTML;
+        btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Coletando...';
+        btn.disabled = true;
+        
+        fetch("{{ url_for('coletar_santosbrasil') }}", {
+            method: 'POST'
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.status === 'success') {
+                const now = new Date();
+                document.getElementById('update-time').textContent = 
+                    now.toLocaleDateString('pt-BR') + ' ' + now.toLocaleTimeString('pt-BR');
+                
+                alert('✅ ' + data.message);
+                setTimeout(() => {
+                    location.reload();
+                }, 2000);
+            } else {
+                alert('❌ ' + data.message);
+                btn.innerHTML = originalText;
+                btn.disabled = false;
+            }
+        })
+        .catch(error => {
+            alert('💥 Erro na requisição: ' + error);
+            btn.innerHTML = originalText;
+            btn.disabled = false;
+        });
+    }
+
+    function coletarDPWorld() {
+        const btn = event.target;
+        const originalText = btn.innerHTML;
+        btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Coletando...';
+        btn.disabled = true;
+        
+        fetch("{{ url_for('coletar_dpworld') }}", {
+            method: 'POST'
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.status === 'success') {
+                const now = new Date();
+                document.getElementById('update-time').textContent = 
+                    now.toLocaleDateString('pt-BR') + ' ' + now.toLocaleTimeString('pt-BR');
+                
+                alert('✅ ' + data.message);
+                setTimeout(() => {
+                    location.reload();
+                }, 2000);
+            } else {
+                alert('❌ ' + data.message);
+                btn.innerHTML = originalText;
+                btn.disabled = false;
+            }
+        })
+        .catch(error => {
+            alert('💥 Erro na requisição: ' + error);
+            btn.innerHTML = originalText;
+            btn.disabled = false;
+        });
+    }
+</script>
+<script>
+// ===== FUNÇÃO UNIVERSAL PARA BOTÕES DE COLETA =====
+function configurarBotaoLoading(btn, textoOriginal) {
+    btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Atualizando...';
+    btn.disabled = true;
+    
+    // Restaurar após 10s (fallback)
+    setTimeout(() => {
+        if (btn.disabled) {
+            btn.innerHTML = textoOriginal;
+            btn.disabled = false;
+        }
+    }, 10000);
+    
+    return textoOriginal;
+}
+
+// ===== BOTÃO COLETA BTP =====
+function coletarBTP() {
+    const btn = event.target;
+    const textoOriginal = configurarBotaoLoading(btn, btn.innerHTML);
+    
+    fetch("{{ url_for('coletar_btp') }}", {
+        method: 'POST'
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.status === 'success') {
+            const now = new Date();
+            document.getElementById('update-time').textContent = 
+                now.toLocaleDateString('pt-BR') + ' ' + now.toLocaleTimeString('pt-BR');
+            
+            alert('✅ ' + data.message);
+            setTimeout(() => {
+                location.reload();
+            }, 2000);
+        } else {
+            alert('❌ ' + data.message);
+            btn.innerHTML = textoOriginal;
+            btn.disabled = false;
+        }
+    })
+    .catch(error => {
+        alert('💥 Erro na requisição: ' + error);
+        btn.innerHTML = textoOriginal;
+        btn.disabled = false;
+    });
+}
+
+// ===== BOTÃO COLETA SANTOS BRASIL =====
+function coletarSantosBrasil() {
+    const btn = event.target;
+    const textoOriginal = configurarBotaoLoading(btn, btn.innerHTML);
+    
+    fetch("{{ url_for('coletar_santosbrasil') }}", {
+        method: 'POST'
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.status === 'success') {
+            const now = new Date();
+            document.getElementById('update-time').textContent = 
+                now.toLocaleDateString('pt-BR') + ' ' + now.toLocaleTimeString('pt-BR');
+            
+            alert('✅ ' + data.message);
+            setTimeout(() => {
+                location.reload();
+            }, 2000);
+        } else {
+            alert('❌ ' + data.message);
+            btn.innerHTML = textoOriginal;
+            btn.disabled = false;
+        }
+    })
+    .catch(error => {
+        alert('💥 Erro na requisição: ' + error);
+        btn.innerHTML = textoOriginal;
+        btn.disabled = false;
+    });
+}
+
+// ===== BOTÃO COLETA DP WORLD =====
+function coletarDPWorld() {
+    const btn = event.target;
+    const textoOriginal = configurarBotaoLoading(btn, btn.innerHTML);
+    
+    fetch("{{ url_for('coletar_dpworld') }}", {
+        method: 'POST'
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.status === 'success') {
+            const now = new Date();
+            document.getElementById('update-time').textContent = 
+                now.toLocaleDateString('pt-BR') + ' ' + now.toLocaleTimeString('pt-BR');
+            
+            alert('✅ ' + data.message);
+            setTimeout(() => {
+                location.reload();
+            }, 2000);
+        } else {
+            alert('❌ ' + data.message);
+            btn.innerHTML = textoOriginal;
+            btn.disabled = false;
+        }
+    })
+    .catch(error => {
+        alert('💥 Erro na requisição: ' + error);
+        btn.innerHTML = textoOriginal;
+        btn.disabled = false;
+    });
+}
+</script>
+{% endblock %}  <!-- ⬅️ LINHA CRÍTICA QUE DEVE ESTAR NO FINAL -->

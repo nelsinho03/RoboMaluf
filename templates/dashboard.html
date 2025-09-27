@@ -1,0 +1,84 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12">
+        <h2>📈 Dashboard Completo</h2>
+        <p class="text-muted">Todos os dados coletados dos navios monitorados</p>
+    </div>
+</div>
+
+<div class="row mt-4">
+    <div class="col-md-3">
+        <div class="card text-white bg-primary mb-3">
+            <div class="card-body text-center">
+                <h3>{{ total_navios }}</h3>
+                <p>Navios Monitorados</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row mt-4">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <h5>🚢 Dados de Todos os Navios</h5>
+            </div>
+            <div class="card-body">
+                {% if dados_completos %}
+                    {% for navio_data in dados_completos %}
+                    <div class="card mb-4">
+                        <div class="card-header bg-light">
+                            <h6>{{ navio_data.navio }} (IMO: {{ navio_data.imo }})</h6>
+                            <small class="text-muted">Terminal: {{ navio_data.terminal }}</small>
+                        </div>
+                        <div class="card-body">
+                            {% if navio_data.dados %}
+                                <div class="table-responsive">
+                                    <table class="table table-sm table-striped">
+                                        <thead>
+                                            <tr>
+                                                <th>Data/Hora</th>
+                                                <th>Tipo</th>
+                                                <th>Dados</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            {% for dado in navio_data.dados %}
+                                            <tr>
+                                                <td>{{ dado.timestamp }}</td>
+                                                <td>
+                                                    <span class="badge 
+                                                        {% if dado.tipo == 'movimento' %}bg-primary
+                                                        {% elif dado.tipo == 'manobra' %}bg-info
+                                                        {% elif dado.tipo == 'atracado' %}bg-success
+                                                        {% elif dado.tipo == 'fundeado' %}bg-warning
+                                                        {% else %}bg-secondary{% endif %}">
+                                                        {{ dado.tipo }}
+                                                    </span>
+                                                </td>
+                                                <td>
+                                                    <small>
+                                                        {{ dado.dados|tojson|safe|truncate(100) }}
+                                                    </small>
+                                                </td>
+                                            </tr>
+                                            {% endfor %}
+                                        </tbody>
+                                    </table>
+                                </div>
+                            {% else %}
+                                <p class="text-muted">Nenhum dado disponível para este navio.</p>
+                            {% endif %}
+                        </div>
+                    </div>
+                    {% endfor %}
+                {% else %}
+                    <p class="text-muted">Nenhum dado disponível. Execute uma coleta manual.</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

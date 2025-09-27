@@ -1,0 +1,486 @@
+{% extends "base.html" %}
+
+{% block content %}
+<style>
+    /* ESTILOS PARA AS CORES DE FUNDO DAS LINHAS (MANTENDO AS CORES ORIGINAIS) */
+    .linha-movimento {
+        /* As cores de fundo serão aplicadas inline */
+        font-weight: 500;
+    }
+    
+    .linha-movimento td {
+        padding: 12px;
+        vertical-align: middle;
+    }
+    
+    /* Classes auxiliares para garantir contraste de texto */
+    .texto-claro { color: white !important; text-shadow: 0 1px 2px rgba(0,0,0,0.3); }
+    .texto-escuro { color: black !important; }
+    
+    .color-box {
+        width: 18px;
+        height: 18px;
+        border-radius: 4px;
+        border: 1px solid rgba(0, 0, 0, 0.15);
+        box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        display: inline-block;
+        margin-right: 8px;
+    }
+    
+    /* Badge com fundo escuro para melhor contraste */
+    .badge-status {
+        background-color: rgba(0, 0, 0, 0.7) !important;
+        color: white !important;
+        border: none !important;
+        font-size: 0.8rem;
+        padding: 4px 8px;
+    }
+    
+    .dashboard-container {
+        max-width: 1800px;
+        margin: 0 auto;
+        padding: 20px;
+    }
+    
+    .header {
+        background: white;
+        border-radius: 16px;
+        padding: 25px;
+        margin-bottom: 25px;
+        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+        border: 1px solid #e2e8f0;
+    }
+    
+    .btn-refresh {
+        background: linear-gradient(135deg, #2563eb, #1d4ed8);
+        color: white;
+        border: none;
+        border-radius: 12px;
+        padding: 14px 25px;
+        font-size: 1rem;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        margin: 0 0 30px 0;
+        box-shadow: 0 4px 15px rgba(37, 99, 235, 0.3);
+    }
+    
+    .btn-refresh:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 6px 20px rgba(37, 99, 235, 0.4);
+    }
+</style>
+
+<div class="dashboard-container">
+    <!-- HEADER -->
+    <div class="header">
+        <div class="header-content">
+            <div class="header-title">
+                <h1><i class="me-2"></i>🛳️ Sistema de Praticagem</h1>
+                <p>Dados da Praticagem Santos</p>
+            </div>
+            <div class="last-update">
+                <i class="fas fa-sync-alt"></i>
+                Última atualização: <span id="update-time">{{ now.strftime('%d/%m/%Y %H:%M:%S') if now else 'Carregando...' }}</span>
+            </div>
+        </div>
+    </div>
+    
+    <!-- BOTÃO DE ATUALIZAÇÃO -->
+    <button class="btn-coleta" onclick="coletarManual()">
+        <i class="fas fa-sync-alt"></i>
+        Atualizar Dados da Praticagem
+    </button>
+
+    <!-- Movimentos de Navios -->
+    <div class="card">
+        <div class="card-header">
+            <h5 class="mb-0"><i class="fas fa-exchange-alt"></i> Movimentos de Navios</h5>
+        </div>
+        <div class="table-responsive">
+            <table class="table table-hover mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th>IMO</th>
+                        <th>Navio</th>
+                        <th>MV</th>
+                        <th>LOC#1</th>
+                        <th>LOC#2</th>
+                        <th>POB</th>
+                        <th>PASSAG</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for movimento in movimentos %}
+                    <tr class="linha-movimento" style="background: {{ movimento.status_cor }};">
+                        <td class="{% if movimento.status_cor in ['#ff4a4a', '#00bfff', '#b7b7ff'] %}texto-claro{% else %}texto-escuro{% endif %}">
+                            {{ movimento.imo }}
+                        </td>
+                        <td class="{% if movimento.status_cor in ['#ff4a4a', '#00bfff', '#b7b7ff'] %}texto-claro{% else %}texto-escuro{% endif %}">
+                            <strong>{{ movimento.navio }}</strong>
+                        </td>
+                        <td class="{% if movimento.status_cor in ['#ff4a4a', '#00bfff', '#b7b7ff'] %}texto-claro{% else %}texto-escuro{% endif %}">
+                            {{ movimento.mv }}
+                        </td>
+                        <td class="{% if movimento.status_cor in ['#ff4a4a', '#00bfff', '#b7b7ff'] %}texto-claro{% else %}texto-escuro{% endif %}">
+                            {{ movimento.loc1 }}
+                        </td>
+                        <td class="{% if movimento.status_cor in ['#ff4a4a', '#00bfff', '#b7b7ff'] %}texto-claro{% else %}texto-escuro{% endif %}">
+                            {{ movimento.loc2 }}
+                        </td>
+                        <td class="{% if movimento.status_cor in ['#ff4a4a', '#00bfff', '#b7b7ff'] %}texto-claro{% else %}texto-escuro{% endif %}">
+                            {{ movimento.pob }}
+                        </td>
+                        <td class="{% if movimento.status_cor in ['#ff4a4a', '#00bfff', '#b7b7ff'] %}texto-claro{% else %}texto-escuro{% endif %}">
+                            {{ movimento.passag }}
+                        </td>
+                        <td>
+                            <span class="badge badge-status">
+                                {{ movimento.status }}
+                            </span>
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="8" class="text-center py-4 text-muted">
+                            <i class="fas fa-info-circle"></i> Nenhum movimento encontrado
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Manobras Previstas -->
+    <div class="card">
+        <div class="card-header">
+            <h5 class="mb-0"><i class="fas fa-compress-arrows-alt"></i> Manobras Previstas</h5>
+        </div>
+        <div class="table-responsive">
+            <table class="table table-hover mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th>IMO</th>
+                        <th>Navio</th>
+                        <th>MV</th>
+                        <th>LOC#1</th>
+                        <th>LOC#2</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for manobra in manobras %}
+                    <tr class="linha-movimento" style="background: {{ manobra.status_cor }};">
+                        <td class="{% if manobra.status_cor in ['#ff4a4a', '#00bfff', '#b7b7ff'] %}texto-claro{% else %}texto-escuro{% endif %}">
+                            {{ manobra.imo }}
+                        </td>
+                        <td class="{% if manobra.status_cor in ['#ff4a4a', '#00bfff', '#b7b7ff'] %}texto-claro{% else %}texto-escuro{% endif %}">
+                            <strong>{{ manobra.navio }}</strong>
+                        </td>
+                        <td class="{% if manobra.status_cor in ['#ff4a4a', '#00bfff', '#b7b7ff'] %}texto-claro{% else %}texto-escuro{% endif %}">
+                            {{ manobra.mv }}
+                        </td>
+                        <td class="{% if manobra.status_cor in ['#ff4a4a', '#00bfff', '#b7b7ff'] %}texto-claro{% else %}texto-escuro{% endif %}">
+                            {{ manobra.loc1 }}
+                        </td>
+                        <td class="{% if manobra.status_cor in ['#ff4a4a', '#00bfff', '#b7b7ff'] %}texto-claro{% else %}texto-escuro{% endif %}">
+                            {{ manobra.loc2 }}
+                        </td>
+                        <td>
+                            <span class="badge badge-status">
+                                {{ manobra.status }}
+                            </span>
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="6" class="text-center py-4 text-muted">
+                            <i class="fas fa-info-circle"></i> Nenhuma manobra prevista
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Navios Atracados e Fundeados em linha -->
+    <div class="row">
+        <div class="col-md-6">
+            <div class="card h-100">
+                <div class="card-header">
+                    <h5 class="mb-0"><i class="fas fa-anchor"></i> Navios Atracados</h5>
+                </div>
+                <div class="table-responsive">
+                    <table class="table table-hover mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th>IMO</th>
+                                <th>Navio</th>
+                                <th>Local</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for atracado in atracados %}
+                            <tr>
+                                <td><strong>{{ atracado.imo }}</strong></td>
+                                <td><strong>{{ atracado.navio }}</strong></td>
+                                <td><strong>{{ atracado.local }}</strong></td>
+                            </tr>
+                            {% else %}
+                            <tr>
+                                <td colspan="3" class="text-center py-4 text-muted">
+                                    <i class="fas fa-info-circle"></i> Nenhum navio atracado
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-6">
+            <div class="card h-100">
+                <div class="card-header">
+                    <h5 class="mb-0"><i class="fas fa-water"></i> Navios Fundeados</h5>
+                </div>
+                <div class="table-responsive">
+                    <table class="table table-hover mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th>IMO</th>
+                                <th>Navio</th>
+                                <th>Fundeio</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for fundeado in fundeados %}
+                            <tr>
+                                <td><strong>{{ fundeado.imo }}</strong></td>
+                                <td><strong>{{ fundeado.navio }}</strong></td>
+                                <td><strong>{{ fundeado.fundeio }}</strong></td>
+                            </tr>
+                            {% else %}
+                            <tr>
+                                <td colspan="3" class="text-center py-4 text-muted">
+                                    <i class="fas fa-info-circle"></i> Nenhum navio fundeado
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    function coletarManual() {
+        const refreshBtn = document.querySelector('.btn-refresh');
+        const originalText = refreshBtn.innerHTML;
+        refreshBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Coletando...';
+        refreshBtn.disabled = true;
+        
+        fetch("{{ url_for('coletar_manual') }}", {
+            method: 'POST'
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.status === 'success') {
+                const now = new Date();
+                document.getElementById('update-time').textContent = 
+                    now.toLocaleDateString('pt-BR') + ' ' + now.toLocaleTimeString('pt-BR');
+                
+                alert('✅ ' + data.message);
+                
+                setTimeout(() => {
+                    location.reload();
+                }, 1500);
+            } else {
+                alert('❌ ' + data.message);
+                refreshBtn.innerHTML = originalText;
+                refreshBtn.disabled = false;
+            }
+        })
+        .catch(error => {
+            alert('💥 Erro na requisição: ' + error);
+            refreshBtn.innerHTML = originalText;
+            refreshBtn.disabled = false;
+        });
+    }
+    
+    // Função para melhorar a legibilidade baseada na cor de fundo
+    function melhorarLegibilidade() {
+        document.querySelectorAll('.linha-movimento').forEach(linha => {
+            const bgColor = linha.style.backgroundColor;
+            const cells = linha.querySelectorAll('td');
+            
+            // Lógica simples para determinar se o texto deve ser claro ou escuro
+            // Baseado na claridade da cor de fundo
+            if (bgColor) {
+                const isDark = isColorDark(bgColor);
+                cells.forEach(cell => {
+                    if (!cell.querySelector('.badge')) { // Não aplicar nos badges
+                        cell.classList.add(isDark ? 'texto-claro' : 'texto-escuro');
+                        cell.classList.remove(isDark ? 'texto-escuro' : 'texto-claro');
+                    }
+                });
+            }
+        });
+    }
+    
+    function isColorDark(color) {
+        // Converte cor para RGB e calcula luminosidade
+        const rgb = hexToRgb(color) || rgbStringToRgb(color);
+        if (rgb) {
+            const luminance = (0.299 * rgb.r + 0.587 * rgb.g + 0.114 * rgb.b) / 255;
+            return luminance < 0.5;
+        }
+        return false;
+    }
+    
+    function hexToRgb(hex) {
+        // Converte hex para RGB
+        const result = /^#?([a-f\d]{2})([a-f\d]{2})([a-f\d]{2})$/i.exec(hex);
+        return result ? {
+            r: parseInt(result[1], 16),
+            g: parseInt(result[2], 16),
+            b: parseInt(result[3], 16)
+        } : null;
+    }
+    
+    function rgbStringToRgb(rgb) {
+        // Converte "rgb(r, g, b)" para objeto RGB
+        const result = /rgb\((\d+),\s*(\d+),\s*(\d+)\)/.exec(rgb);
+        return result ? {
+            r: parseInt(result[1], 10),
+            g: parseInt(result[2], 10),
+            b: parseInt(result[3], 10)
+        } : null;
+    }
+    
+    // Executar quando a página carregar
+    document.addEventListener('DOMContentLoaded', melhorarLegibilidade);
+</script>
+<!-- ... conteúdo existente ... -->
+
+<script>
+// ===== FUNÇÃO UNIVERSAL PARA BOTÕES DE COLETA =====
+function configurarBotaoLoading(btn, textoOriginal) {
+    btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Atualizando...';
+    btn.disabled = true;
+    
+    // Restaurar após 10s (fallback)
+    setTimeout(() => {
+        if (btn.disabled) {
+            btn.innerHTML = textoOriginal;
+            btn.disabled = false;
+        }
+    }, 10000);
+    
+    return textoOriginal;
+}
+
+// ===== BOTÃO COLETA BTP =====
+function coletarBTP() {
+    const btn = event.target;
+    const textoOriginal = configurarBotaoLoading(btn, btn.innerHTML);
+    
+    fetch("{{ url_for('coletar_btp') }}", {
+        method: 'POST'
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.status === 'success') {
+            const now = new Date();
+            document.getElementById('update-time').textContent = 
+                now.toLocaleDateString('pt-BR') + ' ' + now.toLocaleTimeString('pt-BR');
+            
+            alert('✅ ' + data.message);
+            setTimeout(() => {
+                location.reload();
+            }, 2000);
+        } else {
+            alert('❌ ' + data.message);
+            btn.innerHTML = textoOriginal;
+            btn.disabled = false;
+        }
+    })
+    .catch(error => {
+        alert('💥 Erro na requisição: ' + error);
+        btn.innerHTML = textoOriginal;
+        btn.disabled = false;
+    });
+}
+
+// ===== BOTÃO COLETA SANTOS BRASIL =====
+function coletarSantosBrasil() {
+    const btn = event.target;
+    const textoOriginal = configurarBotaoLoading(btn, btn.innerHTML);
+    
+    fetch("{{ url_for('coletar_santosbrasil') }}", {
+        method: 'POST'
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.status === 'success') {
+            const now = new Date();
+            document.getElementById('update-time').textContent = 
+                now.toLocaleDateString('pt-BR') + ' ' + now.toLocaleTimeString('pt-BR');
+            
+            alert('✅ ' + data.message);
+            setTimeout(() => {
+                location.reload();
+            }, 2000);
+        } else {
+            alert('❌ ' + data.message);
+            btn.innerHTML = textoOriginal;
+            btn.disabled = false;
+        }
+    })
+    .catch(error => {
+        alert('💥 Erro na requisição: ' + error);
+        btn.innerHTML = textoOriginal;
+        btn.disabled = false;
+    });
+}
+
+// ===== BOTÃO COLETA DP WORLD =====
+function coletarDPWorld() {
+    const btn = event.target;
+    const textoOriginal = configurarBotaoLoading(btn, btn.innerHTML);
+    
+    fetch("{{ url_for('coletar_dpworld') }}", {
+        method: 'POST'
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.status === 'success') {
+            const now = new Date();
+            document.getElementById('update-time').textContent = 
+                now.toLocaleDateString('pt-BR') + ' ' + now.toLocaleTimeString('pt-BR');
+            
+            alert('✅ ' + data.message);
+            setTimeout(() => {
+                location.reload();
+            }, 2000);
+        } else {
+            alert('❌ ' + data.message);
+            btn.innerHTML = textoOriginal;
+            btn.disabled = false;
+        }
+    })
+    .catch(error => {
+        alert('💥 Erro na requisição: ' + error);
+        btn.innerHTML = textoOriginal;
+        btn.disabled = false;
+    });
+}
+</script>
+{% endblock %}

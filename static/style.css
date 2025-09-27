@@ -1,0 +1,367 @@
+:root {
+    --primary: #1a5f7a;
+    --primary-dark: #134b61;
+    --light: #f8f9fa;
+    --light-gray: #e2e8f0;
+    --dark: #1e293b;
+    --text: #334155;
+}
+
+/* Estilos Base */
+body {
+    background: linear-gradient(135deg, #f1f5f9, #e2e8f0);
+    color: var(--text);
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+}
+
+.navbar-custom {
+    background-color: var(--primary) !important;
+}
+
+/* Layout Principal */
+.dashboard-container {
+    max-width: 1800px;
+    margin: 0 auto;
+    padding: 20px;
+}
+
+.header {
+    background: white;
+    border-radius: 16px;
+    padding: 25px;
+    margin-bottom: 25px;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+    border: 1px solid var(--light-gray);
+}
+
+.header-content {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 20px;
+}
+
+/* Componentes */
+.card {
+    border: none;
+    border-radius: 16px;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+    margin-bottom: 25px;
+    border: 1px solid var(--light-gray);
+}
+
+.card-header {
+    border-radius: 16px 16px 0 0 !important;
+    background: linear-gradient(135deg, var(--primary), var(--primary-dark)) !important;
+    color: white !important;
+    padding: 20px !important;
+}
+
+.btn-refresh {
+    background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+    color: white;
+    border: none;
+    border-radius: 12px;
+    padding: 14px 25px;
+    font-weight: 600;
+    transition: all 0.3s ease;
+}
+
+.btn-refresh:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(37, 99, 235, 0.4);
+}
+
+/* Tabelas */
+.table-responsive {
+    border-radius: 0 0 16px 16px;
+}
+
+.table {
+    margin-bottom: 0;
+    border-radius: 0 0 16px 16px;
+}
+
+.table th {
+    background: #f8fafc;
+    padding: 16px;
+    font-weight: 600;
+    border-bottom: 2px solid var(--light-gray);
+}
+
+.badge-status {
+    background-color: rgba(0, 0, 0, 0.8) !important;
+    color: white !important;
+    border: none !important;
+    font-size: 0.8rem;
+    padding: 4px 8px;
+}
+
+/* Cores específicas para terminais */
+.linha-btp, .linha-santosbrasil, .linha-dpworld {
+    font-weight: 500;
+    transition: all 0.2s ease;
+    color: #000000 !important;
+}
+
+/* Menu Mobile */
+.offcanvas-start {
+    background-color: var(--primary) !important;
+    width: 280px;
+}
+
+.offcanvas-body .list-unstyled a {
+    color: white !important;
+    padding: 14px 20px 14px 25px !important;
+    display: flex !important;
+    align-items: center !important;
+    gap: 12px !important;
+}
+
+/* Responsividade */
+@media (max-width: 768px) {
+    .header-content {
+        flex-direction: column;
+        text-align: center;
+    }
+    
+    .offcanvas-start {
+        width: 260px !important;
+    }
+}
+
+.rodape-total-navios {
+    background-color: #f8f9fa;
+    border-top: 1px solid #dee2e6;
+    padding: 1rem 0;
+    margin-top: 2rem;
+    text-align: center;
+}
+
+/* === BOTÕES PADRONIZADOS - AZUL CLARO === */
+
+/* Classe principal para todos os botões de coleta */
+.btn-coleta {
+    background: linear-gradient(135deg, #3b82f6, #2563eb) !important;
+    color: white !important;
+    border: none !important;
+    border-radius: 12px !important;
+    padding: 14px 25px !important;
+    font-size: 1rem !important;
+    font-weight: 600 !important;
+    cursor: pointer !important;
+    transition: all 0.3s ease !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 10px !important;
+    margin: 0 0 30px 0 !important;
+    box-shadow: 0 4px 15px rgba(59, 130, 246, 0.3) !important;
+    text-decoration: none !important;
+    width: auto !important;
+}
+
+.btn-coleta:hover {
+    transform: translateY(-2px) !important;
+    box-shadow: 0 6px 20px rgba(59, 130, 246, 0.4) !important;
+    background: linear-gradient(135deg, #2563eb, #1d4ed8) !important;
+    color: white !important;
+    text-decoration: none !important;
+}
+
+/* Botões específicos para terminais (em linha) */
+.btn-coleta-terminal {
+    background: linear-gradient(135deg, #3b82f6, #2563eb) !important;
+    color: white !important;
+    border: none !important;
+    border-radius: 12px !important;
+    padding: 12px 20px !important;
+    font-size: 0.95rem !important;
+    font-weight: 600 !important;
+    transition: all 0.3s ease !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 8px !important;
+    box-shadow: 0 4px 12px rgba(59, 130, 246, 0.3) !important;
+    width: 100% !important;
+}
+
+.btn-coleta-terminal:hover {
+    transform: translateY(-1px) !important;
+    box-shadow: 0 6px 18px rgba(59, 130, 246, 0.4) !important;
+    background: linear-gradient(135deg, #2563eb, #1d4ed8) !important;
+}
+
+/* Estado de loading */
+.btn-coleta .fa-spinner,
+.btn-coleta-terminal .fa-spinner {
+    animation: fa-spin 1s infinite linear;
+}
+
+/* === REMOVER ESTILOS ANTIGOS CONFLITANTES === */
+
+/* Substituir a classe .btn-refresh antiga */
+.btn-refresh {
+    background: linear-gradient(135deg, #3b82f6, #2563eb) !important;
+    color: white !important;
+    border: none !important;
+    border-radius: 12px !important;
+    padding: 14px 25px !important;
+    font-weight: 600 !important;
+    transition: all 0.3s ease !important;
+}
+
+.btn-refresh:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(59, 130, 246, 0.4) !important;
+    background: linear-gradient(135deg, #2563eb, #1d4ed8) !important;
+}
+
+/* Cores do azul claro padronizado */
+:root {
+    --azul-claro-primary: #3b82f6;
+    --azul-claro-secondary: #2563eb;
+    --azul-claro-dark: #1d4ed8;
+    --azul-claro-shadow: rgba(59, 130, 246, 0.3);
+}
+
+/* Ou usar as classes do Bootstrap se preferir */
+.btn-azul-claro {
+    background-color: #3b82f6 !important;
+    border-color: #2563eb !important;
+}
+
+/* === GARANTIR QUE O AZUL CLARO ESTÁ APLICADO === */
+
+/* Forçar o azul claro nos botões de coleta */
+.btn-coleta {
+    background: linear-gradient(135deg, #3b82f6, #2563eb) !important;
+    color: white !important;
+    border: none !important;
+    border-radius: 12px !important;
+    padding: 14px 25px !important;
+    font-size: 1rem !important;
+    font-weight: 600 !important;
+    cursor: pointer !important;
+    transition: all 0.3s ease !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 10px !important;
+    margin: 0 0 30px 0 !important;
+    box-shadow: 0 4px 15px rgba(59, 130, 246, 0.3) !important;
+    text-decoration: none !important;
+    width: auto !important;
+}
+
+.btn-coleta:hover {
+    transform: translateY(-2px) !important;
+    box-shadow: 0 6px 20px rgba(59, 130, 246, 0.4) !important;
+    background: linear-gradient(135deg, #2563eb, #1d4ed8) !important;
+    color: white !important;
+}
+
+/* Remover qualquer estilo conflitante antigo */
+.btn-refresh-programacao {
+    background: linear-gradient(135deg, #3b82f6, #2563eb) !important;
+    color: white !important;
+    border: none !important;
+    border-radius: 12px !important;
+    padding: 14px 25px !important;
+    font-size: 1rem !important;
+    font-weight: 600 !important;
+    cursor: pointer !important;
+    transition: all 0.3s ease !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 10px !important;
+    margin: 0 0 30px 0 !important;
+    box-shadow: 0 4px 15px rgba(59, 130, 246, 0.3) !important;
+}
+
+.btn-refresh-programacao:hover {
+    transform: translateY(-2px) !important;
+    box-shadow: 0 6px 20px rgba(59, 130, 246, 0.4) !important;
+    background: linear-gradient(135deg, #2563eb, #1d4ed8) !important;
+}
+
+/* CORREÇÃO RÁPIDA - ESPAÇAMENTO MOBILE */
+@media (max-width: 768px) {
+    .col-md-4 {
+        margin-bottom: 15px !important;
+    }
+}
+
+/* === HEADER PADRONIZADO PARA TODAS AS PÁGINAS === */
+
+.header {
+    background: white;
+    border-radius: 16px;
+    padding: 25px;
+    margin-bottom: 25px;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+    border: 1px solid #e2e8f0;
+}
+
+.header-content {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 20px;
+}
+
+.header-title h1 {
+    font-size: 2.4rem;
+    font-weight: 700;
+    color: var(--dark);
+    margin-bottom: 8px;
+}
+
+.header-title p {
+    font-size: 1.1rem;
+    color: var(--text);
+    opacity: 0.8;
+    margin: 0;
+}
+
+.last-update {
+    background: var(--light);
+    padding: 12px 20px;
+    border-radius: 12px;
+    font-size: 0.95rem;
+    color: var(--text);
+    border: 1px solid var(--light-gray);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.last-update i {
+    color: var(--primary);
+}
+
+/* RESPONSIVIDADE DO HEADER */
+@media (max-width: 768px) {
+    .header-content {
+        flex-direction: column;
+        text-align: center;
+        gap: 15px;
+    }
+    
+    .header-title h1 {
+        font-size: 2rem;
+    }
+    
+    .header-title p {
+        font-size: 1rem;
+    }
+    
+    .last-update {
+        width: 100%;
+        justify-content: center;
+    }
+}

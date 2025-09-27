@@ -1,0 +1,400 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="dashboard-container">
+    <!-- HEADER -->
+    <div class="header">
+        <div class="header-content">
+            <div class="header-title">
+                <h1>
+                    <i class="me-2">  
+                    </i>🔍 Navios Monitorados
+                </h1>
+                <p>Insira as informações para acompanhar os navios</p>
+            </div>
+        </div>
+</div>    
+
+{% with messages = get_flashed_messages(with_categories=true) %}
+  {% if messages %}
+    {% for category, message in messages %}
+      <div class="alert alert-{{ 'danger' if category == 'error' else 'info' }} alert-dismissible fade show" role="alert">
+        {{ message }}
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+      </div>
+    {% endfor %}
+  {% endif %}
+{% endwith %}
+
+<div class="row mt-4">
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">
+                <h5>Adicionar Novo Navio</h5>
+            </div>
+            <div class="card-body">
+                <form method="POST">
+                    <div class="row"> <!-- LINHA 1 -->
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Número IMO</label>
+                            <input type="text" class="form-control" name="imo" required 
+                                   placeholder="Ex: 9312559" value="{{ imo_preenchido if imo_preenchido else '' }}">
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Nome do Navio</label>
+                            <input type="text" class="form-control" name="nome" required 
+                                   placeholder="Ex: XIN CHANG SHA" value="{{ nome_preenchido if nome_preenchido else '' }}">
+                        </div>
+                    </div>
+                    
+                    <div class="row"> <!-- LINHA 2 -->
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Número de Viagem</label>
+                        <input type="text" class="form-control" name="numero_viagem" 
+                            placeholder="Ex: UA535R (opcional)" value="{{ viagem_preenchida if viagem_preenchida else '' }}">
+                        <div class="form-text">Deixe em branco se não souber. Exceto para BTP, Santos Brasil e DP World</div>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Terminal de Interesse</label>
+                            <select class="form-select" name="terminal" id="terminalSelect" required>
+                                <option value="">Selecione...</option>
+                                <option value="BTP" {% if terminal_preenchido == 'BTP' %}selected{% endif %}>Brasil Terminal Portuário (BTP)</option>
+                                <option value="Santos Brasil" {% if terminal_preenchido == 'Santos Brasil' %}selected{% endif %}>Santos Brasil</option>
+                                <option value="DP World" {% if terminal_preenchido == 'DP World' %}selected{% endif %}>DP World</option>
+                                <option value="OUTROS" {% if terminal_preenchido == 'OUTROS' %}selected{% endif %}>Outros</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    {# Campos para "Outros" terminais, inicialmente escondidos #}
+                    <div id="outrosTerminalFields" style="display: none;">
+                        <div class="row mt-3">
+                            <div class="col-md-12 mb-3">
+                                <label class="form-label">Local de Atracação</label>
+                                <input type="text" class="form-control" name="local_atracacao_manual" 
+                                       placeholder="Ex: Alemoa, Valongo, Arm.XX" value="{{ local_manual_preenchido if local_manual_preenchido else '' }}">
+                                <div class="form-text">Obrigatório para o terminal "Outros".</div>
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">ETB (Previsão de Atracação)</label>
+                                <input type="text" class="form-control" name="etb_manual" 
+                                       placeholder="Ex: 01/01/2025 10:00" value="{{ etb_manual_preenchido if etb_manual_preenchido else '' }}">
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">ETS (Previsão de Saída)</label>
+                                <input type="text" class="form-control" id="ets_manual" name="ets_manual" 
+                                       placeholder="Ex: 03/01/2025 18:00" value="{{ ets_manual_preenchido if ets_manual_preenchido else '' }}">
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <button type="submit" class="btn btn-primary">➕ Adicionar Navio</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h5>Navios em Monitoramento ({{ navios|length }})</h5>
+            </div>
+            <div class="card-body">
+                {% if navios %}
+                    <div class="list-group">
+                        {% for navio in navios %}
+                        <div class="list-group-item list-group-item-light">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <div>
+                                    {# ATUALIZADO: navio agora tem mais itens, ajustar índices #}
+                                    <h6 class="mb-1">{{ navio[1] }}</h6>
+                                    <small class="text-muted">IMO: {{ navio[0] }}</small>
+                                    {% if navio[2] %}
+                                    <br><small>Viagem: {{ navio[2] }}</small>
+                                    {% endif %}
+                                    {% if navio[3] %}
+                                    <br><small>Terminal: {{ navio[3] }}</small>
+                                    {% endif %}
+                                    {# Exibir campos manuais se o terminal for "Outros" #}
+                                    {% if navio[3] == 'OUTROS' %}
+                                        {% if navio[4] %}<br><small>Local: {{ navio[4] }}</small>{% endif %}
+                                        {% if navio[5] %}<br><small>ETB: {{ navio[5] }}</small>{% endif %}
+                                        {% if navio[6] %}<br><small>ETS: {{ navio[6] }}</small>{% endif %}
+                                    {% endif %}
+                                    {# NOVO: Exibir status de atendimento #}
+                                    <br><small>Atendimento: 
+                                        <span class="badge {% if navio[7] == 'Sim' %}bg-success{% else %}bg-warning{% endif %}">
+                                            {{ navio[7] }}
+                                        </span>
+                                    </small>
+                                </div>
+                                <div class="d-flex flex-column gap-1 align-items-end">
+                                    {# PRIMEIRO: Botão Atendimento (visível para TODOS os navios) #}
+                                    <button type="button" class="btn btn-sm btn-outline-secondary" 
+                                            data-bs-toggle="modal" data-bs-target="#atendimentoNavioModal"
+                                            data-imo="{{ navio[0] }}"
+                                            data-nome="{{ navio[1] }}"
+                                            data-atendimento="{{ navio[7] }}"
+                                            style="width: 100px; text-align: center;">  {# Largura fixa para uniformidade #}
+                                        ♻️ Atendimento
+                                    </button>
+                                    </form>
+                                    {# Botão Editar, visível apenas para terminais "OUTROS" #}
+                                    {% if navio[3] == 'OUTROS' %}
+                                    <button type="button" class="btn btn-sm btn-outline-info" 
+                                            data-bs-toggle="modal" data-bs-target="#editarNavioModal"
+                                            data-imo="{{ navio[0] }}"
+                                            data-nome="{{ navio[1] }}"
+                                            data-local="{{ navio[4] }}"
+                                            data-etb="{{ navio[5] }}"
+                                            data-ets="{{ navio[6] }}"
+                                            style="width: 100px; text-align: center;">
+                                        ✏️ Editar
+                                    </button>
+                                    {% endif %}
+            
+                                    {# ÚLTIMO: Formulário de Remover (sempre visível, agora por último) #}
+                                    <form method="POST" action="{{ url_for('remover_navio', imo=navio[0]) }}" 
+                                        class="d-inline" onsubmit="return confirm('Tem certeza que deseja remover este navio?');">
+                                        <button type="submit" class="btn btn-sm btn-outline-danger" 
+                                                style="width: 100px; text-align: center;">
+                                            🗑️ Remover
+                                        </button>
+                                </div>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    <p class="text-muted">Nenhum navio sendo monitorado.</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+{# Modal de Edição de Navio (EXISTENTE) #}
+<div class="modal fade" id="editarNavioModal" tabindex="-1" aria-labelledby="editarNavioModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="editarNavioModalLabel">Editar Navio: <span id="modalNavioNome"></span></h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <form id="formEditarNavio" method="POST">
+                <div class="modal-body">
+                    <input type="hidden" id="editImo" name="imo">
+                    <div class="mb-3">
+                        <label for="editLocalAtracacao" class="form-label">Local de Atracação</label>
+                        <input type="text" class="form-control" id="editLocalAtracacao" name="local_atracacao_manual">
+                    </div>
+                    <div class="mb-3">
+                        <label for="editEtb" class="form-label">ETB (Previsão de Atracação)</label>
+                        <input type="text" class="form-control" id="editEtb" name="etb_manual">
+                    </div>
+                    <div class="mb-3">
+                        <label for="editEts" class="form-label">ETS (Previsão de Saída)</label>
+                        <input type="text" class="form-control" id="editEts" name="ets_manual">
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                    <button type="submit" class="btn btn-primary">Salvar Alterações</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{# FIM Modal de Edição #}
+
+{# NOVO: Modal de Atendimento ao Navio #}
+<div class="modal fade" id="atendimentoNavioModal" tabindex="-1" aria-labelledby="atendimentoNavioModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="atendimentoNavioModalLabel">Atendimento ao Navio: <span id="modalAtendimentoNavioNome"></span></h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <form id="formAtendimentoNavio" method="POST">
+                <div class="modal-body">
+                    <input type="hidden" id="atendimentoImo" name="imo">
+                    <p class="mb-3">Atendimento ao Navio <strong id="atendimentoNavioNomeQuestion"></strong> já realizado?</p>
+                    <div class="form-check">
+                        <input class="form-check-input" type="radio" name="atendimento_realizado" id="atendimentoSim" value="Sim" required>
+                        <label class="form-check-label" for="atendimentoSim">
+                            Sim
+                        </label>
+                    </div>
+                    <div class="form-check">
+                        <input class="form-check-input" type="radio" name="atendimento_realizado" id="atendimentoNao" value="Não" required>
+                        <label class="form-check-label" for="atendimentoNao">
+                            Não
+                        </label>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                    <button type="submit" class="btn btn-primary">Salvar Status</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{# FIM NOVO Modal de Atendimento #}
+
+{# Script JavaScript para controlar a visibilidade dos campos e os modais #}
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const terminalSelect = document.getElementById('terminalSelect');
+        const outrosTerminalFields = document.getElementById('outrosTerminalFields');
+        const numeroViagemInput = document.querySelector('input[name="numero_viagem"]');
+        const localAtracacaoManualInput = document.querySelector('input[name="local_atracacao_manual"]');
+
+        function toggleOutrosFields() {
+            if (terminalSelect.value === 'OUTROS') {
+                outrosTerminalFields.style.display = 'block';
+                localAtracacaoManualInput.setAttribute('required', 'required'); // Torna obrigatório
+                numeroViagemInput.removeAttribute('required'); // Remove obrigatório para viagem
+            } else {
+                outrosTerminalFields.style.display = 'none';
+                localAtracacaoManualInput.removeAttribute('required'); // Remove obrigatório
+                
+                // Torna número de viagem obrigatório para BTP, Santos Brasil, DP World
+                if (['BTP', 'Santos Brasil', 'DP World'].includes(terminalSelect.value)) {
+                    numeroViagemInput.setAttribute('required', 'required');
+                } else {
+                    numeroViagemInput.removeAttribute('required');
+                }
+            }
+        }
+
+        // Chamar a função ao carregar a página (caso já haja uma seleção)
+        toggleOutrosFields();
+
+        // Chamar a função sempre que a seleção mudar
+        terminalSelect.addEventListener('change', toggleOutrosFields);
+
+        // Lógica para o Modal de Edição (EXISTENTE)
+        const editarNavioModal = document.getElementById('editarNavioModal');
+        editarNavioModal.addEventListener('show.bs.modal', function (event) {
+            const button = event.relatedTarget; 
+            const imo = button.getAttribute('data-imo');
+            const nome = button.getAttribute('data-nome');
+            const local = button.getAttribute('data-local');
+            const etb = button.getAttribute('data-etb');
+            const ets = button.getAttribute('data-ets');
+
+            const modalTitle = editarNavioModal.querySelector('#modalNavioNome');
+            const formEditarNavio = editarNavioModal.querySelector('#formEditarNavio');
+            const editImo = editarNavioModal.querySelector('#editImo');
+            const editLocalAtracacao = editarNavioModal.querySelector('#editLocalAtracacao');
+            const editEtb = editarNavioModal.querySelector('#editEtb');
+            const editEts = editarNavioModal.querySelector('#editEts');
+
+            modalTitle.textContent = nome;
+            editImo.value = imo;
+            editLocalAtracacao.value = local;
+            editEtb.value = etb;
+            editEts.value = ets;
+            
+            formEditarNavio.action = `/navios/editar/${imo}`;
+        });
+
+        // Lógica para o NOVO Modal de Atendimento
+        const atendimentoNavioModal = document.getElementById('atendimentoNavioModal');
+        atendimentoNavioModal.addEventListener('show.bs.modal', function (event) {
+            const button = event.relatedTarget; 
+            const imo = button.getAttribute('data-imo');
+            const nome = button.getAttribute('data-nome');
+            const atendimentoStatus = button.getAttribute('data-atendimento'); // 'Sim' ou 'Não'
+
+            const modalTitle = atendimentoNavioModal.querySelector('#modalAtendimentoNavioNome');
+            const navioNomeQuestion = atendimentoNavioModal.querySelector('#atendimentoNavioNomeQuestion');
+            const formAtendimentoNavio = atendimentoNavioModal.querySelector('#formAtendimentoNavio');
+            const atendimentoImo = atendimentoNavioModal.querySelector('#atendimentoImo');
+            const atendimentoSimRadio = atendimentoNavioModal.querySelector('#atendimentoSim');
+            const atendimentoNaoRadio = atendimentoNavioModal.querySelector('#atendimentoNao');
+
+            modalTitle.textContent = nome;
+            navioNomeQuestion.textContent = nome; // Para a pergunta dentro do modal
+            atendimentoImo.value = imo;
+            
+            // Preenche o radio button correto
+            if (atendimentoStatus === 'Sim') {
+                atendimentoSimRadio.checked = true;
+            } else {
+                atendimentoNaoRadio.checked = true;
+            }
+            
+            formAtendimentoNavio.action = `/navios/atendimento/${imo}`;
+        });
+    });
+</script>
+
+</div>
+<script>
+// ===== CONFIGURAÇÃO DO FORMULÁRIO =====
+document.addEventListener('DOMContentLoaded', function() {
+    const terminalSelect = document.getElementById('terminalSelect');
+    const outrosTerminalFields = document.getElementById('outrosTerminalFields');
+    
+    function toggleOutrosFields() {
+        if (terminalSelect.value === 'OUTROS') {
+            outrosTerminalFields.style.display = 'block';
+        } else {
+            outrosTerminalFields.style.display = 'none';
+        }
+    }
+    
+    toggleOutrosFields();
+    terminalSelect.addEventListener('change', toggleOutrosFields);
+    
+    // ===== MODAIS =====
+    // Modal de Edição
+    const editarNavioModal = document.getElementById('editarNavioModal');
+    editarNavioModal.addEventListener('show.bs.modal', function (event) {
+        const button = event.relatedTarget;
+        const modalTitle = editarNavioModal.querySelector('#modalNavioNome');
+        const form = editarNavioModal.querySelector('#formEditarNavio');
+        
+        modalTitle.textContent = button.getAttribute('data-nome');
+        form.querySelector('#editImo').value = button.getAttribute('data-imo');
+        form.querySelector('#editLocalAtracacao').value = button.getAttribute('data-local') || '';
+        form.querySelector('#editEtb').value = button.getAttribute('data-etb') || '';
+        form.querySelector('#editEts').value = button.getAttribute('data-ets') || '';
+        form.action = `/navios/editar/${button.getAttribute('data-imo')}`;
+    });
+    
+    // Modal de Atendimento
+    const atendimentoNavioModal = document.getElementById('atendimentoNavioModal');
+    atendimentoNavioModal.addEventListener('show.bs.modal', function (event) {
+        const button = event.relatedTarget;
+        const modalTitle = atendimentoNavioModal.querySelector('#modalAtendimentoNavioNome');
+        const form = atendimentoNavioModal.querySelector('#formAtendimentoNavio');
+        
+        modalTitle.textContent = button.getAttribute('data-nome');
+        form.querySelector('#atendimentoImo').value = button.getAttribute('data-imo');
+        form.querySelector('#atendimentoNavioNomeQuestion').textContent = button.getAttribute('data-nome');
+        
+        // Preencher radio button atual
+        const atendimentoAtual = button.getAttribute('data-atendimento');
+        if (atendimentoAtual === 'Sim') {
+            form.querySelector('#atendimentoSim').checked = true;
+        } else {
+            form.querySelector('#atendimentoNao').checked = true;
+        }
+        
+        form.action = `/navios/atendimento/${button.getAttribute('data-imo')}`;
+    });
+});
+
+// ===== FUNÇÃO DE CONFIRMAÇÃO PARA EXCLUSÃO =====
+function confirmarExclusao(event) {
+    if (!confirm('Tem certeza que deseja remover este navio?')) {
+        event.preventDefault();
+    }
+}
+</script>
+{% endblock %}
